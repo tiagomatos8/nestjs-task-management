@@ -12,6 +12,7 @@
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": false,
+    "types": ["node", "jest"],
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,

@@ -1,5 +1,11 @@
 import { Task } from '../tasks/task.entity';
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
 
 @Entity()
 export class User {
@@ -12,6 +18,6 @@ export class User {
   @Column()
   password: string;
 
-  @OneToMany((_type) => Task, (task) => task.user, { eager: true })
-  tasks: Task[];
+  @OneToMany(() => Task, (task) => task.user, { eager: true })
+  tasks: Relation<Task[]>;
 }
