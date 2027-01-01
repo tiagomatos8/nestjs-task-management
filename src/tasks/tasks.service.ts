@@ -5,7 +5,7 @@ import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { TasksRepository } from './tasks.repository';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './task.entity';
-import { User } from 'src/auth/user.entity';
+import { User } from '../auth/user.entity';
 
 @Injectable()
 export class TasksService {
@@ -23,7 +23,9 @@ export class TasksService {
   }
 
   async getTaskById(id: string, user: User): Promise<Task> {
-    const task = await this.tasksRepository.findOne({ id, user });
+    const task = await this.tasksRepository.findOne({
+      where: { id, user },
+    });
     if (!task) {
       throw new NotFoundException(`Task ${id} not found`);
     }
