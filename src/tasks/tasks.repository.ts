@@ -1,18 +1,30 @@
 import { InternalServerErrorException, Logger } from '@nestjs/common';
-import { User } from 'src/auth/user.entity';
-import { EntityRepository, Repository } from 'typeorm';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import {
+  DeleteResult,
+  FindOneOptions,
+  FindOptionsWhere,
+  Repository,
+} from 'typeorm';
+import { User } from '../auth/user.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { GetTasksFilterDto } from './dto/get-tasks-filter.dto';
 import { TASK_STATUS_ENUM } from './task-status.enum';
 import { Task } from './task.entity';
 
-@EntityRepository(Task)
-export class TasksRepository extends Repository<Task> {
+@Injectable()
+export class TasksRepository {
   private logger = new Logger(TasksRepository.name);
+
+  constructor(
+    @InjectRepository(Task)
+    private readonly repository: Repository<Task>,
+  ) {}
 
   async getTasks(filerDto: GetTasksFilterDto, user: User): Promise<Task[]> {
     const { search, status } = filerDto;
-    const query = this.createQueryBuilder('task');
+    const query = this.repository.createQueryBuilder('task');
 
     query.where({ user });
 
@@ -32,7 +44,7 @@ export class TasksRepository extends Repository<Task> {
     try {
       const tasks: Task[] = await query.getMany();
       return tasks;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Failed to get tasks for user: ${
           user.username
@@ -46,7 +58,7 @@ export class TasksRepository extends Repository<Task> {
   async createTask(createTaskDto: CreateTaskDto, user: User): Promise<Task> {
     const { title, description } = createTaskDto;
 
-    const task: Task = this.create({
+    const task: Task = this.repository.create({
       title,
       description,
       status: TASK_STATUS_ENUM.OPEN,
@@ -54,9 +66,9 @@ export class TasksRepository extends Repository<Task> {
     });
 
     try {
-      await this.save(task);
+      await this.repository.save(task);
       return task;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Failed to create task for user: ${
           user.username
@@ -68,5 +80,17 @@ export class TasksRepository extends Repository<Task> {
       );
       throw new InternalServerErrorException();
     }
+  }
+
+  findOne(options: FindOneOptions<Task>): Promise<Task | null> {
+    return this.repository.findOne(options);
+  }
+
+  delete(criteria: FindOptionsWhere<Task>): Promise<DeleteResult> {
+    return this.repository.delete(criteria);
+  }
+
+  save(task: Task): Promise<Task> {
+    return this.repository.save(task);
   }
 }
